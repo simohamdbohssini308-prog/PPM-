@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Qualité Premium | MOHAMED BOUHSINI</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* المتغيرات الأساسية (Theming) */
+        :root[data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #f6f8fd 0%, #f1f5f9 100%);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+            --card-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --input-bg: #ffffff;
+            --input-border: #e2e8f0;
+            --ippm: #3b82f6; --rppm: #f59e0b; --dppm: #ef4444;
+        }
+
+        :root[data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --input-bg: #0f172a;
+            --input-border: #334155;
+            --ippm: #60a5fa; --rppm: #fbbf24; --dppm: #f87171;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; transition: background 0.3s, color 0.3s; }
+
+        body {
+            background: var(--bg-gradient); color: var(--text-main); min-height: 100vh; padding: 2rem;
+        }
+
+        .container { max-width: 1250px; margin: 0 auto; }
+
+        /* شريط التنقل العلوي */
+        .header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;
+        }
+
+        .brand { display: flex; align-items: center; gap: 15px; }
+        .brand-icon {
+            width: 50px; height: 50px; background: linear-gradient(135deg, #6366f1, #a855f7);
+            border-radius: 15px; display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.5rem; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+        .brand-text h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; }
+        .brand-text p { font-size: 0.9rem; color: var(--text-sub); }
+
+        .controls { display: flex; gap: 15px; }
+        .btn-icon {
+            width: 45px; height: 45px; border-radius: 12px; border: 1px solid var(--glass-border);
+            background: var(--glass-bg); color: var(--text-main); cursor: pointer;
+            backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+        .btn-icon:hover { transform: translateY(-2px); box-shadow: var(--card-shadow); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669); color: white; border: none;
+            padding: 0 20px; border-radius: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); }
+
+        /* الكروت الزجاجية (Glassmorphism) */
+        .glass-panel {
+            background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: var(--card-shadow); padding: 25px;
+        }
+
+        /* قسم النتائج العلوية (KPIs) */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        
+        .kpi-card {
+            display: flex; align-items: center; justify-content: space-between; padding: 25px;
+            border-left: 6px solid;
+        }
+        .kpi-card.ippm { border-color: var(--ippm); }
+        .kpi-card.rppm { border-color: var(--rppm); }
+        .kpi-card.dppm { border-color: var(--dppm); }
+
+        .kpi-info h3 { font-size: 1rem; color: var(--text-sub); font-weight: 500; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        .kpi-info .value { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+        .kpi-info .unit { font-size: 1rem; color: var(--text-sub); font-weight: 500; }
+        
+        .kpi-icon {
+            width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem;
+        }
+        .ippm .kpi-icon { background: rgba(59, 130, 246, 0.1); color: var(--ippm); }
+        .rppm .kpi-icon { background: rgba(245, 158, 11, 0.1); color: var(--rppm); }
+        .dppm .kpi-icon { background: rgba(239, 68, 68, 0.1); color: var(--dppm); }
+
+        /* قسم الإدخال والرسم البياني */
+        .main-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; margin-bottom: 30px; }
+
+        .input-section h2, .chart-section h2 { font-size: 1.3rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        
+        .input-group { margin-bottom: 18px; }
+        .input-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-sub); margin-bottom: 8px; }
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        input {
+            width: 100%; padding: 14px 18px; border-radius: 12px; border: 2px solid var(--input-border);
+            background: var(--input-bg); color: var(--text-main); font-size: 1rem; font-weight: 500;
+            outline: none; transition: all 0.2s;
+        }
+        input:focus { border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+
+        .chart-container { height: 350px; width: 100%; }
+
+        /* التذييل وإشعار التنبيه */
+        footer {
+            text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--glass-border);
+            color: var(--text-sub);
+        }
+        .dev-badge {
+            display: inline-flex; align-items: center; gap: 8px; background: rgba(99, 102, 241, 0.1);
+            color: #6366f1; padding: 8px 16px; border-radius: 20px; font-weight: 700; margin-top: 10px;
+        }
+
+        #toast {
+            visibility: hidden; min-width: 250px; background-color: #10b981; color: #fff; text-align: center;
+            border-radius: 10px; padding: 16px; position: fixed; z-index: 1; left: 50%; bottom: 30px;
+            transform: translateX(-50%); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); font-weight: 600;
+        }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+
+        @media (max-width: 992px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 20px; align-items: flex-start; }
+            .controls { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-chart-pie"></i></div>
+            <div class="brand-text">
+                <h1>Qualité Analytics</h1>
+                <p>Moniteur de Performance PPM en temps réel</p>
+            </div>
+        </div>
+        <div class="controls">
+            <button class="btn-icon" onclick="toggleTheme()" title="Mode Sombre/Clair"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
+            <button class="btn-primary" onclick="exportCSV()"><i class="fa-solid fa-cloud-arrow-down"></i> Exporter CSV</button>
+        </div>
+    </header>
+
+    <div class="kpi-grid">
+        <div class="glass-panel kpi-card ippm">
+            <div class="kpi-info">
+                <h3>Indice IPPM</h3>
+                <span class="value" id="res_ippm">0</span> <span class="unit">PPM</span>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+        </div>
+        <div class="glass-panel kpi-card rppm">
+            <div class="kpi-info">
+                <h3>Indice RPPM</h3>
+                <span class="value" id="res_rppm">0</span> <span class="unit">PPM</span>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+        </div>
+        <div class="glass-panel kpi-card dppm">
+            <div class="kpi-info">
+                <h3>Indice DPPM</h3>
+                <span class="value" id="res_dppm">0</span> <span class="unit">PPM</span>
+            </div>
+            <div class="kpi-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="glass-panel input-section">
+            <h2><i class="fa-solid fa-keyboard" style="color: #6366f1;"></i> Saisie des Données</h2>
+            
+            <div style="margin-bottom: 25px;">
+                <h4 style="color: var(--ippm); margin-bottom: 10px; font-size: 0.9rem;">■ Données IPPM</h4>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Incidents</label>
+                        <input type="number" id="incidents" placeholder="0" oninput="calculate()">
+                    </div>
+                    <div class="input-group">
+                        <label>Qté Reçue</label>
+                        <input type="number" id="qty_ippm" placeholder="0" oninput="calculate()">
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 25px;">
+                <h4 style="color: var(--rppm); margin-bottom: 10px; font-size: 0.9rem;">■ Données RPPM</h4>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Pièces Rejetées</label>
+                        <input type="number" id="rejected" placeholder="0" oninput="calculate()">
+                    </div>
+                    <div class="input-group">
+                        <label>Qté Reçue</label>
+                        <input type="number" id="qty_rppm" placeholder="0" oninput="calculate()">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h4 style="color: var(--dppm); margin-bottom: 10px; font-size: 0.9rem;">■ Données DPPM</h4>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Pièces Défectueuses</label>
+                        <input type="number" id="defective" placeholder="0" oninput="calculate()">
+                    </div>
+                    <div class="input-group">
+                        <label>Qté Produite</label>
+                        <input type="number" id="produced" placeholder="0" oninput="calculate()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel chart-section">
+            <h2><i class="fa-solid fa-chart-column" style="color: #6366f1;"></i> Analyse Visuelle</h2>
+            <div class="chart-container">
+                <canvas id="ppmChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"><i class="fa-solid fa-circle-check"></i> Rapport exporté avec succès !</div>
+
+    <footer>
+        <p>Ce système utilise le stockage local pour sécuriser vos données sans base de données externe.</p>
+        <div class="dev-badge">
+            <i class="fa-solid fa-code"></i> Développé par MOHAMED BOUHSINI &copy; 2026
+        </div>
+    </footer>
+</div>
+
+<script>
+    let myChart;
+
+    // تهيئة الرسم البياني بتصميم عصري
+    function initChart() {
+        const ctx = document.getElementById('ppmChart').getContext('2d');
+        const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text-sub').trim();
+        
+        myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['IPPM', 'RPPM', 'DPPM'],
+                datasets: [{
+                    label: 'PPM',
+                    data: [0, 0, 0],
+                    backgroundColor: ['#3b82f6', '#f59e0b', '#ef4444'],
+                    borderRadius: 12, // حواف دائرية للأعمدة
+                    borderSkipped: false,
+                    barPercentage: 0.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        titleFont: { family: 'Outfit', size: 14 },
+                        bodyFont: { family: 'Outfit', size: 14, weight: 'bold' },
+                        padding: 12,
+                        cornerRadius: 10,
+                    }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        grid: { color: 'rgba(148, 163, 184, 0.1)', drawBorder: false },
+                        ticks: { color: textColor, font: { family: 'Outfit' } }
+                    },
+                    x: { 
+                        grid: { display: false },
+                        ticks: { color: textColor, font: { family: 'Outfit', weight: '600' } }
+                    }
+                },
+                animation: { duration: 800, easing: 'easeOutQuart' }
+            }
+        });
+    }
+
+    // الحساب والتحديث الحي
+    function calculate() {
+        const vals = {
+            inc: parseFloat(document.getElementById('incidents').value) || 0,
+            q_i: parseFloat(document.getElementById('qty_ippm').value) || 0,
+            rej: parseFloat(document.getElementById('rejected').value) || 0,
+            q_r: parseFloat(document.getElementById('qty_rppm').value) || 0,
+            def: parseFloat(document.getElementById('defective').value) || 0,
+            prod: parseFloat(document.getElementById('produced').value) || 0
+        };
+
+        const ippm = vals.q_i > 0 ? (vals.inc / vals.q_i) * 1000000 : 0;
+        const rppm = vals.q_r > 0 ? (vals.rej / vals.q_r) * 1000000 : 0;
+        const dppm = vals.prod > 0 ? (vals.def / vals.prod) * 1000000 : 0;
+
+        document.getElementById("res_ippm").innerText = Math.round(ippm).toLocaleString();
+        document.getElementById("res_rppm").innerText = Math.round(rppm).toLocaleString();
+        document.getElementById("res_dppm").innerText = Math.round(dppm).toLocaleString();
+
+        if(myChart) {
+            myChart.data.datasets[0].data = [ippm, rppm, dppm];
+            myChart.update();
+        }
+
+        localStorage.setItem('ppm_saas_data', JSON.stringify(vals));
+    }
+
+    // تبديل المظهر
+    function toggleTheme() {
+        const html = document.documentElement;
+        const icon = document.getElementById('theme-icon');
+        if (html.getAttribute('data-theme') === 'light') {
+            html.setAttribute('data-theme', 'dark');
+            icon.className = 'fa-solid fa-sun';
+            localStorage.setItem('theme_saas', 'dark');
+        } else {
+            html.setAttribute('data-theme', 'light');
+            icon.className = 'fa-solid fa-moon';
+            localStorage.setItem('theme_saas', 'light');
+        }
+        
+        // تحديث ألوان الرسم البياني
+        setTimeout(() => {
+            const newColor = getComputedStyle(document.documentElement).getPropertyValue('--text-sub').trim();
+            myChart.options.scales.x.ticks.color = newColor;
+            myChart.options.scales.y.ticks.color = newColor;
+            myChart.update();
+        }, 100);
+    }
+
+    // إظهار الإشعار
+    function showToast() {
+        const toast = document.getElementById("toast");
+        toast.className = "show";
+        setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+
+    // التصدير
+    function exportCSV() {
+        const ippm = document.getElementById("res_ippm").innerText.replace(/,/g, '');
+        const rppm = document.getElementById("res_rppm").innerText.replace(/,/g, '');
+        const dppm = document.getElementById("res_dppm").innerText.replace(/,/g, '');
+        
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += "Indicateur,Valeur (PPM),Date\n";
+        const date = new Date().toLocaleDateString('fr-FR');
+        csvContent += `IPPM,${ippm},${date}\n`;
+        csvContent += `RPPM,${rppm},${date}\n`;
+        csvContent += `DPPM,${dppm},${date}\n`;
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `Rapport_PPM_${date.replace(/\//g, '-')}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        showToast(); // إظهار رسالة النجاح
+    }
+
+    // عند تحميل الصفحة
+    window.onload = function() {
+        const savedTheme = localStorage.getItem('theme_saas') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('theme-icon').className = savedTheme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+
+        initChart();
+
+        const saved = localStorage.getItem('ppm_saas_data');
+        if (saved) {
+            const d = JSON.parse(saved);
+            document.getElementById('incidents').value = d.inc || '';
+            document.getElementById('qty_ippm').value = d.q_i || '';
+            document.getElementById('rejected').value = d.rej || '';
+            document.getElementById('qty_rppm').value = d.q_r || '';
+            document.getElementById('defective').value = d.def || '';
+            document.getElementById('produced').value = d.prod || '';
+            calculate();
+        }
+    };
+</script>
+
+</body>
+</html>
